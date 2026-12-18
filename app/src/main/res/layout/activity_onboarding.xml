@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <TextView
+        android:id="@+id/tvSkip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="24dp"
+        android:fontFamily="@font/montserrat_bold"
+        android:padding="8dp"
+        android:text="@string/skip"
+        android:textColor="@color/purple"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/llBottomControls"
+        app:layout_constraintTop_toBottomOf="@id/tvSkip" />
+
+    <LinearLayout
+        android:id="@+id/llBottomControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="100dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:id="@+id/llDots"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/dot1"
+                android:layout_width="@dimen/dot_active_width"
+                android:layout_height="@dimen/dot_height"
+                android:background="@drawable/dot_active" />
+            <View
+                android:id="@+id/dot2"
+                android:layout_width="@dimen/dot_inactive_width"
+                android:layout_height="@dimen/dot_height"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/dot_inactive" />
+            <View
+                android:id="@+id/dot3"
+                android:layout_width="@dimen/dot_inactive_width"
+                android:layout_height="@dimen/dot_height"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/dot_inactive" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnNext"
+            android:layout_width="160dp"
+            android:layout_height="56dp"
+            android:backgroundTint="@color/purple"
+            android:fontFamily="@font/montserrat_regular"
+            android:text="@string/next"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            app:cornerRadius="12dp" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

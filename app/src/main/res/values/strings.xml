@@ -1,0 +1,137 @@
+<resources>
+    <string name="app_name">DriveNext</string>
+    <string name="splash_slogan">Поможем найти твою следующую поездку</string>
+    <string name="no_connection_title">Нет подключения к интернету</string>
+    <string name="no_connection_subtitle">Проверьте подключение и повторите попытку</string>
+    <string name="retry">Повторить попытку</string>
+    <string name="skip">Пропустить</string>
+    <string name="next">Далее</string>
+    <string name="lets_go">Поехали</string>
+    <string name="onboarding_title_1">Аренда автомобилей</string>
+    <string name="onboarding_desc_1">Открой для себя удобный и доступный способ передвижения</string>
+    <string name="onboarding_title_2">Безопасно и удобно</string>
+    <string name="onboarding_desc_2">Арендуй автомобиль и наслаждайся его удобством</string>
+    <string name="onboarding_title_3">Лучшие предложения</string>
+    <string name="onboarding_desc_3">Выбирай понравившееся среди сотен доступных автомобилей</string>
+    <string name="btn_login">Войти</string>
+    <string name="btn_register">Зарегистрироваться</string>
+    <string name="login_title">Войдите в аккаунт</string>
+    <string name="login_subtitle">Пожалуйста, введите свои данные</string>
+    <string name="email">Электронная почта</string>
+    <string name="email_hint">Введите электронную почту</string>
+    <string name="password">Пароль</string>
+    <string name="password_hint">Введите пароль</string>
+    <string name="forgot_password">Забыли пароль?</string>
+    <string name="login_google">Войти через Google</string>
+    <string name="create_account">Создать аккаунт</string>
+    <string name="create_password">Придумайте пароль</string>
+    <string name="confirm_password">Повторите пароль</string>
+    <string name="terms_agree">Я согласен с условиями обслуживания и политикой конфиденциальности</string>
+    <string name="last_name">Фамилия</string>
+    <string name="last_name_hint">Введите фамилию</string>
+    <string name="first_name">Имя</string>
+    <string name="first_name_hint">Введите имя</string>
+    <string name="middle_name">Отчество</string>
+    <string name="middle_name_hint">Введите отчество</string>
+    <string name="birth_date">Дата рождения (DD/MM/YYYY)</string>
+    <string name="gender">Пол</string>
+    <string name="male">Мужской</string>
+    <string name="female">Женский</string>
+    <string name="photo_hint">Добавление фотографии поможет владельцам и арендаторам узнать друг друга</string>
+    <string name="license_number">Номер водительского удостоверения (10 цифр)</string>
+    <string name="issue_date">Дата выдачи (DD/MM/YYYY)</string>
+    <string name="upload_license">Загрузить фото водительского удостоверения</string>
+    <string name="upload_passport">Загрузить фото паспорта</string>
+    <string name="success_top_text">Пользуйтесь с удовольствием</string>
+    <string name="success_title">Поздравляем</string>
+    <string name="success_desc">Вы успешно зарегистрировались. Обработка ваших персональных данных займет около двух часов. Спасибо за ожидание.</string>
+    <string name="error_title">Ошибка</string>
+    <string name="error_email_invalid">Введите корректный адрес электронной почты.</string>
+    <string name="error_password_short">Пароль должен содержать минимум 6 символов.</string>
+    <string name="error_passwords_mismatch">Пароли не совпадают.</string>
+    <string name="error_terms_unchecked">Необходимо согласиться с условиями.</string>
+    <string name="error_fields_empty">Пожалуйста, заполните все обязательные поля.</string>
+    <string name="error_photos_missing">Пожалуйста, загрузите все необходимые фото.</string>
+    <string name="change_password">Поменять пароль</string>
+    <string name="change_password_title">Смена пароля</string>
+    <string name="change_password_confirm">Сменить</string>
+    <string name="cancel">Отмена</string>
+    <string name="new_password">Новый пароль</string>
+    <string name="confirm_new_password">Повторите новый пароль</string>
+    <string name="password_changed">Пароль изменён</string>
+    <string name="gender_unknown">Не указан</string>
+    <string name="google_label">Google</string>
+    <string name="google_not_linked">Не подключён</string>
+    <string name="logout">Выйти из профиля</string>
+    <string name="avatar_updated">Аватар обновлён</string>
+    <string name="joined_format">Присоединился в %1$s %2$d</string>
+    <string-array name="months_prepositional">
+        <item>январе</item>
+        <item>феврале</item>
+        <item>марте</item>
+        <item>апреле</item>
+        <item>мае</item>
+        <item>июне</item>
+        <item>июле</item>
+        <item>августе</item>
+        <item>сентябре</item>
+        <item>октябре</item>
+        <item>ноябре</item>
+        <item>декабре</item>
+    </string-array>
+    <string name="search_hint">Введите марку автомобиля</string>
+    <string name="home_title">Давайте найдем автомобиль</string>
+    <string name="per_day">в день</string>
+    <string name="book">Забронировать</string>
+    <string name="details">Детали</string>
+    <string name="price_format">%d₽</string>
+    <string name="error_load">Не удалось загрузить данные. Попробуйте снова.</string>
+    <string name="error_search">Не удалось выполнить поиск. Попробуйте снова.</string>
+    <string name="search_results_title">Результаты поиска</string>
+    <string name="search_empty">По вашему запросу ничего не найдено</string>
+    <string name="loading_search">Ищем подходящие автомобили</string>
+    <string name="loading_car">Загружаем автомобиль</string>
+    <string name="details_title">Детали</string>
+    <string name="checkout_title">Оформление аренды</string>
+    <string name="date_start">Дата начала аренды</string>
+    <string name="date_end">Дата окончания аренды</string>
+    <string name="total_label">Итого</string>
+    <string name="total_format">%d₽</string>
+    <string name="confirm_booking">Оформить бронирование</string>
+    <string name="submitting">Оформляем…</string>
+    <string name="booking_created">Бронирование оформлено</string>
+    <string name="available_now">Доступен для аренды</string>
+    <string name="not_available">Сейчас недоступен</string>
+    <string name="error_dates">Выберите обе даты</string>
+    <string name="error_end_before_start">Дата окончания должна быть позже даты начала</string>
+    <string name="settings_title">Настройки</string>
+    <string name="my_bookings">Мои бронирования</string>
+    <string name="theme">Тема</string>
+    <string name="notifications">Уведомления</string>
+    <string name="connect_car">Подключить свой автомобиль</string>
+    <string name="help">Помощь</string>
+    <string name="invite_friend">Пригласи друга</string>
+    <string name="user_name_fallback">Пользователь</string>
+    <string name="invite_text">Привет! Попробуй DriveNext — удобное приложение для бронирования автомобилей!</string>
+    <string name="invite_chooser">Пригласить друга</string>
+    <string name="profile_title">Профиль</string>
+    <string name="change_photo_hint">Нажмите на фото, чтобы изменить</string>
+    <string name="save">Сохранить</string>
+    <string name="saving">Сохранение…</string>
+    <string name="profile_saved">Профиль сохранён</string>
+    <string name="error_last_name">Введите фамилию</string>
+    <string name="error_first_name">Введите имя</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_bookmarks">Бронирования</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="home_stub">Главный экран</string>
+    <string name="avatar_description">Аватар пользователя. Нажмите, чтобы изменить</string>
+    <string name="error_issue_date">Введите корректную дату выдачи.</string>
+    <string name="error_license_number">Номер должен состоять из 10 цифр</string>
+    <string name="error_user_exists">Пользователь с такой почтой уже зарегистрирован</string>
+    <string name="error_registration">Ошибка: %1$s</string>
+    <string name="photo_source_title">Источник фото</string>
+    <string name="photo_source_gallery">Из галереи</string>
+    <string name="photo_source_camera">С камеры</string>
+    <string name="loading">Загрузка…</string>
+</resources>

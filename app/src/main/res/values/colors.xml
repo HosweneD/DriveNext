@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="purple">#2A1246</color>
+    <color name="gray">#6F6F6F</color>
+    <color name="light_gray">#E0E0E0</color>
+    <color name="header_bg">#F1EFF6</color>
+    <color name="screen_bg">#F7F8FA</color>
+    <color name="soft_blue_gray">#B7C0D0</color>
+    <color name="spinner_blue">#14507E</color>
+</resources>
