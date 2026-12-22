@@ -9,4 +9,5 @@
     <color name="screen_bg">#F7F8FA</color>
     <color name="soft_blue_gray">#B7C0D0</color>
     <color name="spinner_blue">#14507E</color>
+    <color name="btn_disabled">#D3D0DB</color>
 </resources>

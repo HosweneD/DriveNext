@@ -19,9 +19,13 @@ import com.example.drivenext.ui.favorites.FavoritesFragment
 import com.example.drivenext.ui.home.HomeFragment
 import com.example.drivenext.ui.profile.ProfileFragment
 import com.example.drivenext.ui.search.SearchResultsFragment
-import com.example.drivenext.ui.settings.AddCarFragment
 import com.example.drivenext.ui.settings.SettingsFragment
 import io.github.jan.supabase.auth.auth
+import com.example.drivenext.ui.lessor.BecomeLessorFragment
+import com.example.drivenext.ui.lessor.AddCarStep1Fragment
+import com.example.drivenext.ui.lessor.AddCarStep2Fragment
+import com.example.drivenext.ui.lessor.AddCarPhotosFragment
+import com.example.drivenext.ui.lessor.AddCarSuccessFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -121,7 +125,11 @@ class MainActivity : AppCompatActivity() {
             is BookingsFragment -> false
             is BookingDetailsFragment -> false
             is CheckoutFragment -> false
-            is AddCarFragment -> false
+            is BecomeLessorFragment -> false
+            is AddCarStep1Fragment -> false
+            is AddCarStep2Fragment -> false
+            is AddCarPhotosFragment -> false
+            is AddCarSuccessFragment -> false
             is ProfileFragment -> true
             is CarDetailsFragment -> true
             is SearchResultsFragment -> true
@@ -168,6 +176,21 @@ class MainActivity : AppCompatActivity() {
         val visibility = if (visible) View.VISIBLE else View.GONE
         bottomNav.visibility = visibility
         navDivider.visibility = visibility
+    }
+
+    fun openSubScreenClearStack(fragment: Fragment) {
+        supportFragmentManager.popBackStackImmediate(
+            null,
+            FragmentManager.POP_BACK_STACK_INCLUSIVE
+        )
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, fragment)
+            .addToBackStack(null)
+            .commit()
+    }
+
+    fun navigateToHomeTab() {
+        selectTab(TAB_HOME)
     }
 
     companion object {

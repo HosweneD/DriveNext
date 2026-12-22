@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -150,12 +149,6 @@ class CarDetailsFragment : Fragment() {
         ivFavorite.setImageResource(
             if (isFavorite) R.drawable.ic_favorite_filled
             else R.drawable.ic_favorite_outline
-        )
-        ivFavorite.setColorFilter(
-            ContextCompat.getColor(
-                requireContext(),
-                if (isFavorite) R.color.purple else R.color.purple
-            )
         )
         ivFavorite.contentDescription = getString(
             if (isFavorite) R.string.remove_from_favorites

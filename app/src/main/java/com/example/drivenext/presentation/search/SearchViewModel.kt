@@ -18,7 +18,6 @@ class SearchViewModel : ViewModel() {
 
     private var currentQuery: String = ""
 
-    /** Запуск поиска по строке. Пустой запрос = все автомобили. */
     fun search(query: String) {
         currentQuery = query.trim()
         viewModelScope.launch {

@@ -21,6 +21,7 @@ import com.example.drivenext.ui.bookings.BookingsFragment
 import com.example.drivenext.ui.main.MainActivity
 import com.example.drivenext.ui.profile.ProfileFragment
 import kotlinx.coroutines.launch
+import com.example.drivenext.ui.lessor.BecomeLessorFragment
 
 class SettingsFragment : Fragment() {
 
@@ -54,9 +55,9 @@ class SettingsFragment : Fragment() {
             openSubScreen(BookingsFragment.newInstance(showBack = true))
         }
 
-        // Подключить свой автомобиль
+        // Подключить свой автомобиль -> экран "Стать арендодателем"
         view.findViewById<LinearLayout>(R.id.rowConnectCar).setOnClickListener {
-            openSubScreen(AddCarFragment())
+            openSubScreen(BecomeLessorFragment())
         }
 
 
