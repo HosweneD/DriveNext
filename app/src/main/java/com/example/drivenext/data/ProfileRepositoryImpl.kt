@@ -27,10 +27,6 @@ class ProfileRepositoryImpl : ProfileRepository {
         val row = Json.parseToJsonElement(response.data)
             .jsonArray.firstOrNull()?.jsonObject
 
-        val googleEmail = user.identities
-            ?.firstOrNull { it.provider == "google" }
-            ?.identityData?.get("email")?.jsonPrimitive?.contentOrNull
-
         return Profile(
             userId = user.id,
             email = user.email ?: "",
@@ -39,7 +35,6 @@ class ProfileRepositoryImpl : ProfileRepository {
             middleName = row?.get("middle_name")?.jsonPrimitive?.contentOrNull ?: "",
             avatarUrl = row?.get("avatar_url")?.jsonPrimitive?.contentOrNull,
             gender = row?.get("gender")?.jsonPrimitive?.contentOrNull ?: "",
-            googleEmail = googleEmail,
             createdAtIso = user.createdAt?.toString()
         )
     }

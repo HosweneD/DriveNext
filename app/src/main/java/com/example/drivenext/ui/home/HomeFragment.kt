@@ -1,31 +1,28 @@
 package com.example.drivenext.ui.home
 
-import android.content.Context
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.drivenext.R
+import com.example.drivenext.domain.Car
 import com.example.drivenext.presentation.home.HomeState
 import com.example.drivenext.presentation.home.HomeViewModel
 import com.example.drivenext.ui.main.MainActivity
 import com.example.drivenext.ui.search.SearchResultsFragment
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
+import android.widget.SearchView
+import com.example.drivenext.ui.details.CarDetailsFragment
+import com.example.drivenext.ui.checkout.CheckoutFragment
 
 class HomeFragment : Fragment() {
 
@@ -33,99 +30,122 @@ class HomeFragment : Fragment() {
         ViewModelProvider(this)[HomeViewModel::class.java]
     }
 
-    // Job — "ручка" запущенной корутины поиска: новую откладываем,
-    // предыдущую отменяем (это и есть дебаунс — поиск через паузу после ввода).
-    private var searchJob: Job? = null
+    private lateinit var adapter: CarAdapter
+
+    private lateinit var rvCars: RecyclerView
+    private lateinit var loadingContainer: View
+    private lateinit var errorContainer: View
+    private lateinit var tvError: TextView
+    private lateinit var searchView: SearchView
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_home, container, false)
-    }
+    ): View = inflater.inflate(R.layout.fragment_home, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        (activity as? MainActivity)?.setBottomNavigationVisible(true)
         super.onViewCreated(view, savedInstanceState)
 
-        val rvCars = view.findViewById<RecyclerView>(R.id.rvCars)
-        val pbLoading = view.findViewById<ProgressBar>(R.id.pbLoading)
-        val llError = view.findViewById<LinearLayout>(R.id.llError)
-        val etSearch = view.findViewById<EditText>(R.id.etSearch)
+        rvCars = view.findViewById(R.id.rvCars)
+        loadingContainer = view.findViewById(R.id.loadingContainer)
+        errorContainer = view.findViewById(R.id.errorContainer)
+        tvError = view.findViewById(R.id.tvError)
 
-        // LinearLayoutManager = список столбиком. Адаптеру отдаём действия:
-        // пока экранов аренды/деталей нет — показываем сообщение.
+        adapter = CarAdapter(
+            onBook = { car -> openBooking(car) },
+            onDetails = { car -> openDetails(car) }
+        )
         rvCars.layoutManager = LinearLayoutManager(requireContext())
-        rvCars.adapter = CarAdapter()
+        rvCars.adapter = adapter
 
         view.findViewById<View>(R.id.btnRetry).setOnClickListener {
-            viewModel.loadCars() // повторная попытка загрузки
+            viewModel.loadCars()
         }
 
-        // Поиск: ждём паузу в наборе текста (700 мс) и открываем результаты.
-        etSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                scheduleSearch(s.toString(), immediate = false)
-            }
-            override fun afterTextChanged(s: Editable?) {}
-        })
-
-        // Кнопка "Поиск" на клавиатуре срабатывает сразу, без паузы.
-        etSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                scheduleSearch(etSearch.text.toString(), immediate = true)
-                true
-            } else false
-        }
-
-        // Реакция на состояния: показываем нужный слой (список/загрузка/ошибка).
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.state.collect { state ->
-                when (state) {
-                    is HomeState.Loading -> {
-                        pbLoading.visibility = View.VISIBLE
-                        rvCars.visibility = View.GONE
-                        llError.visibility = View.GONE
-                    }
-                    is HomeState.Loaded -> {
-                        pbLoading.visibility = View.GONE
-                        rvCars.visibility = View.VISIBLE
-                        llError.visibility = View.GONE
-                        (rvCars.adapter as CarAdapter).submit(state.cars)
-                    }
-                    is HomeState.Error -> {
-                        pbLoading.visibility = View.GONE
-                        rvCars.visibility = View.GONE
-                        llError.visibility = View.VISIBLE
-                    }
-                }
-            }
+            viewModel.state.collect { state -> render(state) }
         }
+
+        searchView = view.findViewById(R.id.searchView)
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                val q = query?.trim().orEmpty()
+                if (q.isNotEmpty()) {
+                    openSearchResults(q)
+                }
+                searchView.clearFocus()
+                return true
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean = false
+        })
     }
 
-    // Откладывает переход на экран результатов: если пользователь продолжает
-    // печатать, старый Job отменяется и отсчёт начинается заново.
-    private fun scheduleSearch(raw: String, immediate: Boolean) {
-        searchJob?.cancel()
-        val query = raw.trim()
-        if (query.isEmpty()) return
-        searchJob = viewLifecycleOwner.lifecycleScope.launch {
-            if (!immediate) delay(700.milliseconds)
-            openSearchResults(query)
+    private fun render(state: HomeState) {
+        when (state) {
+            HomeState.Loading -> {
+                loadingContainer.visibility = View.VISIBLE
+                errorContainer.visibility = View.GONE
+                rvCars.visibility = View.GONE
+            }
+            is HomeState.Loaded -> {
+                loadingContainer.visibility = View.GONE
+                errorContainer.visibility = View.GONE
+                rvCars.visibility = View.VISIBLE
+                adapter.submitList(state.cars)
+            }
+            is HomeState.Error -> {
+                loadingContainer.visibility = View.GONE
+                rvCars.visibility = View.GONE
+                errorContainer.visibility = View.VISIBLE
+                tvError.text = state.message.ifBlank { getString(R.string.error_load) }
+            }
         }
     }
 
     private fun openSearchResults(query: String) {
-        searchJob?.cancel()
-        // Прячем клавиатуру перед переходом, иначе она останется поверх результатов.
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        activity?.currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+        val fragment = SearchResultsFragment().apply {
+            arguments = Bundle().apply { putString(ARG_SEARCH_QUERY, query) }
+        }
+        val activity = requireActivity()
+        if (activity is MainActivity) {
+            activity.openSubScreen(fragment)
+        } else {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .addToBackStack(null)
+                .commit()
+        }
+    }
 
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, SearchResultsFragment.newInstance(query))
-            .addToBackStack(null) // системная "Назад" вернёт на Главную
-            .commit()
+    private fun openBooking(car: Car) {
+        val fragment = CheckoutFragment.newInstance(car.id)
+        val activity = requireActivity()
+        if (activity is MainActivity) {
+            activity.openSubScreen(fragment)
+        } else {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .addToBackStack(null)
+                .commit()
+        }
+    }
+
+    private fun openDetails(car: Car) {
+        val fragment = CarDetailsFragment.newInstance(car.id)
+        val activity = requireActivity()
+        if (activity is MainActivity) {
+            activity.openSubScreen(fragment)
+        } else {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .addToBackStack(null)
+                .commit()
+        }
+    }
+
+    companion object {
+        const val ARG_SEARCH_QUERY = "arg_search_query"
     }
 }

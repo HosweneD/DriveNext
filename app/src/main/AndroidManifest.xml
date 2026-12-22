@@ -41,5 +41,6 @@
         <activity android:name=".ui.auth.RegistrationStep3Activity" />
         <activity android:name=".ui.auth.SuccessRegistrationActivity" />
         <activity android:name=".ui.main.MainActivity" />
+        <activity android:name=".ui.checkout.BookingSuccessActivity" android:exported="false" />
     </application>
 </manifest>

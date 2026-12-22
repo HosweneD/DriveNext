@@ -18,7 +18,9 @@ class SettingsViewModel : ViewModel() {
 
     fun loadProfile() {
         viewModelScope.launch {
-            _state.value = SettingsState.Loading
+            if (_state.value !is SettingsState.Loaded) {
+                _state.value = SettingsState.Loading
+            }
             try {
                 _state.value = SettingsState.Loaded(repository.loadProfile())
             } catch (e: Exception) {

@@ -40,28 +40,21 @@ class ProfileFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_profile, container, false)
-    }
+    ): View = inflater.inflate(R.layout.fragment_profile, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         val avatarContainer = view.findViewById<View>(R.id.avatarContainer)
-        // Обрезаем фото в круг системными средствами (без Coil-трансформаций).
         view.findViewById<ImageView>(R.id.ivAvatar).clipToCircle()
 
-        // --- 1. Аватар: нажатие открывает галерею, выбор сразу загружает фото ---
-        // GetContent() — готовый контракт "выбрать файл"; лямбда получает Uri или null.
         val pickAvatar = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) {
                 viewLifecycleOwner.lifecycleScope.launch {
-                    // Читаем байты файла в фоновом потоке (Dispatchers.IO).
                     val bytes = withContext(Dispatchers.IO) {
                         requireContext().contentResolver.openInputStream(uri)?.readBytes()
                     }
                     if (bytes != null) {
-                        // Мгновенное превью выбранного фото, пока идёт загрузка.
                         view.findViewById<ImageView>(R.id.ivAvatarPlaceholder).visibility = View.GONE
                         view.findViewById<ImageView>(R.id.ivAvatar).load(uri) { crossfade(true) }
                         viewModel.uploadAvatar(bytes)
@@ -71,15 +64,13 @@ class ProfileFragment : Fragment() {
         }
         avatarContainer.setOnClickListener { pickAvatar.launch("image/*") }
 
-        // --- 2. Смена пароля и выход ---
         view.findViewById<LinearLayout>(R.id.rowPassword).setOnClickListener {
             showChangePasswordDialog()
         }
-        view.findViewById<LinearLayout>(R.id.rowLogout).setOnClickListener {
+        view.findViewById<TextView>(R.id.rowLogout).setOnClickListener {
             viewModel.logout()
         }
 
-        // --- 3. Реакция на состояния ViewModel ---
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.state.collect { state ->
                 when (state) {
@@ -93,11 +84,12 @@ class ProfileFragment : Fragment() {
                         Toast.makeText(requireContext(), R.string.avatar_updated, Toast.LENGTH_SHORT).show()
                     }
                     ProfileState.SavingAvatar -> avatarContainer.isEnabled = false
-                    ProfileState.PasswordChanged ->
+                    is ProfileState.PasswordChanged -> {
+                        avatarContainer.isEnabled = true
+                        render(view, state.profile)
                         Toast.makeText(requireContext(), R.string.password_changed, Toast.LENGTH_SHORT).show()
+                    }
                     ProfileState.LoggedOut -> {
-                        // FLAG_ACTIVITY_NEW_TASK | CLEAR_TASK — полностью очищаем
-                        // стек: кнопка "Назад" на экране входа не вернёт в приложение.
                         val intent = Intent(requireContext(), LoginActivity::class.java)
                         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         startActivity(intent)
@@ -117,14 +109,10 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // Заполняет все тексты и аватар данными профиля.
     private fun render(view: View, profile: Profile) {
         view.findViewById<TextView>(R.id.tvName).text = profile.fullName
         view.findViewById<TextView>(R.id.tvEmail).text = profile.email
-        view.findViewById<TextView>(R.id.tvGender).text =
-            profile.gender.ifBlank { getString(R.string.gender_unknown) }
-        view.findViewById<TextView>(R.id.tvGoogle).text =
-            profile.googleEmail ?: getString(R.string.google_not_linked)
+        view.findViewById<TextView>(R.id.tvGender).text = formatGender(profile.gender)
 
         val joined = view.findViewById<TextView>(R.id.tvJoined)
         val joinedText = formatJoinedDate(profile.createdAtIso)
@@ -138,7 +126,7 @@ class ProfileFragment : Fragment() {
         val ivAvatar = view.findViewById<ImageView>(R.id.ivAvatar)
         val ivPlaceholder = view.findViewById<ImageView>(R.id.ivAvatarPlaceholder)
         val url = profile.avatarUrl
-        if (url != null) {
+        if (!url.isNullOrBlank()) {
             ivPlaceholder.visibility = View.GONE
             ivAvatar.load(url) { crossfade(true) }
         } else {
@@ -147,7 +135,12 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // "2024-07-15T10:15:30Z" -> "Присоединился в июле 2024".
+    private fun formatGender(raw: String): String = when (raw.lowercase()) {
+        "male", "м", "мужской" -> getString(R.string.male)
+        "female", "ж", "женский" -> getString(R.string.female)
+        else -> raw.ifBlank { getString(R.string.gender_unknown) }
+    }
+
     private fun formatJoinedDate(iso: String?): String? {
         if (iso == null) return null
         return try {
@@ -155,11 +148,10 @@ class ProfileFragment : Fragment() {
             val months = resources.getStringArray(R.array.months_prepositional)
             getString(R.string.joined_format, months[date.monthValue - 1], date.year)
         } catch (_: Exception) {
-            null // непонятный формат даты — просто не показываем строку
+            null
         }
     }
 
-    // Окно смены пароля: два поля + проверка "минимум 6 символов и совпадают".
     private fun showChangePasswordDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_change_password, null)
         val tilNew = dialogView.findViewById<TextInputLayout>(R.id.tilNewPassword)
@@ -170,8 +162,6 @@ class ProfileFragment : Fragment() {
         val dialog = AlertDialog.Builder(requireContext())
             .setTitle(getString(R.string.change_password_title))
             .setView(dialogView)
-            // Передаём null: свой обработчик поставим ниже, чтобы окно
-            // НЕ закрывалось автоматически при ошибке ввода.
             .setPositiveButton(getString(R.string.change_password_confirm), null)
             .setNegativeButton(getString(R.string.cancel), null)
             .create()
@@ -201,8 +191,6 @@ class ProfileFragment : Fragment() {
         dialog.show()
     }
 
-    // Круглая обрезка картинки средствами Android: outline описывает овал,
-    // clipToOutline заставляет view рисовать содержимое только внутри него.
     private fun ImageView.clipToCircle() {
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {

@@ -1,10 +1,11 @@
 package com.example.drivenext.ui.settings
 
-import android.content.Intent
+import android.graphics.Outline
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -13,10 +14,11 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import coil.load
-import coil.transform.CircleCropTransformation
 import com.example.drivenext.R
 import com.example.drivenext.presentation.settings.SettingsState
 import com.example.drivenext.presentation.settings.SettingsViewModel
+import com.example.drivenext.ui.bookings.BookingsFragment
+import com.example.drivenext.ui.main.MainActivity
 import com.example.drivenext.ui.profile.ProfileFragment
 import kotlinx.coroutines.launch
 
@@ -30,9 +32,7 @@ class SettingsFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_settings, container, false)
-    }
+    ): View = inflater.inflate(R.layout.fragment_settings, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -42,20 +42,23 @@ class SettingsFragment : Fragment() {
         val tvName = view.findViewById<TextView>(R.id.tvName)
         val tvEmail = view.findViewById<TextView>(R.id.tvEmail)
 
+        ivAvatar.clipToCircle()
+
+        // Профиль
         view.findViewById<LinearLayout>(R.id.rowProfile).setOnClickListener {
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ProfileFragment())
-                .addToBackStack(null)
-                .commit()
+            openSubScreen(ProfileFragment())
         }
 
-        view.findViewById<LinearLayout>(R.id.rowInvite).setOnClickListener {
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, getString(R.string.invite_text))
-            }
-            startActivity(Intent.createChooser(shareIntent, getString(R.string.invite_chooser)))
+        // Мои бронирования (из настроек)
+        view.findViewById<LinearLayout>(R.id.rowBookings).setOnClickListener {
+            openSubScreen(BookingsFragment.newInstance(showBack = true))
         }
+
+        // Подключить свой автомобиль
+        view.findViewById<LinearLayout>(R.id.rowConnectCar).setOnClickListener {
+            openSubScreen(AddCarFragment())
+        }
+
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.state.collect { state ->
@@ -65,12 +68,9 @@ class SettingsFragment : Fragment() {
                         tvEmail.text = state.profile.email
 
                         val url = state.profile.avatarUrl
-                        if (url != null) {
+                        if (!url.isNullOrBlank()) {
                             ivAvatarPlaceholder.visibility = View.GONE
-                            ivAvatar.load(url) {
-                                crossfade(true)
-                                transformations(CircleCropTransformation())
-                            }
+                            ivAvatar.load(url) { crossfade(true) }
                         } else {
                             ivAvatar.setImageDrawable(null)
                             ivAvatarPlaceholder.visibility = View.VISIBLE
@@ -87,5 +87,26 @@ class SettingsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         viewModel.loadProfile()
+    }
+
+    private fun openSubScreen(fragment: Fragment) {
+        val activity = requireActivity()
+        if (activity is MainActivity) {
+            activity.openSubScreen(fragment)
+        } else {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .addToBackStack(null)
+                .commit()
+        }
+    }
+
+    private fun ImageView.clipToCircle() {
+        outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setOval(0, 0, view.width, view.height)
+            }
+        }
+        clipToOutline = true
     }
 }

@@ -9,35 +9,39 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="16dp">
+        android:paddingBottom="24dp">
 
-        <!-- Заголовок экрана -->
+        <!-- Заголовок -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:text="@string/settings_title"
             android:textSize="20sp"
             android:textColor="@color/purple"
             android:fontFamily="@font/montserrat_bold" />
 
-        <!-- Строка профиля: аватар + имя + почта + стрелка. -->
+        <!-- Профиль -->
         <LinearLayout
             android:id="@+id/rowProfile"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="24dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:padding="20dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:clickable="true"
             android:focusable="true"
             android:background="?attr/selectableItemBackground">
 
             <FrameLayout
                 android:layout_width="72dp"
-                android:layout_height="72dp" >
+                android:layout_height="72dp"
+                android:background="@drawable/circle_bg">
 
                 <ImageView
                     android:id="@+id/ivAvatar"
@@ -88,14 +92,19 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
+        <!-- Мои бронирования -->
         <LinearLayout
             android:id="@+id/rowBookings"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="20dp"
-            android:paddingEnd="20dp">
+            android:paddingEnd="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
 
             <ImageView
                 android:layout_width="24dp"
@@ -120,14 +129,18 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
+        <!-- Тема -->
         <LinearLayout
             android:id="@+id/rowTheme"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="60dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="20dp"
-            android:paddingEnd="20dp" >
+            android:paddingEnd="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
 
             <ImageView
                 android:layout_width="24dp"
@@ -152,14 +165,18 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
+        <!-- Уведомления -->
         <LinearLayout
             android:id="@+id/rowNotifications"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="60dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="20dp"
-            android:paddingEnd="20dp" >
+            android:paddingEnd="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
 
             <ImageView
                 android:layout_width="24dp"
@@ -184,14 +201,18 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
+        <!-- Подключить свой автомобиль -->
         <LinearLayout
             android:id="@+id/rowConnectCar"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="60dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="20dp"
-            android:paddingEnd="20dp">
+            android:paddingEnd="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
 
             <ImageView
                 android:layout_width="24dp"
@@ -216,7 +237,7 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
-        <!-- Разделитель перед "Помощь" -->
+        <!-- Разделитель -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
@@ -226,14 +247,18 @@
             android:layout_marginBottom="8dp"
             android:background="@color/light_gray" />
 
+        <!-- Помощь -->
         <LinearLayout
             android:id="@+id/rowHelp"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="60dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="20dp"
-            android:paddingEnd="20dp">
+            android:paddingEnd="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground">
 
             <ImageView
                 android:layout_width="24dp"
@@ -258,10 +283,11 @@
                 android:contentDescription="@null" />
         </LinearLayout>
 
+        <!-- Пригласи друга -->
         <LinearLayout
             android:id="@+id/rowInvite"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="60dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingStart="20dp"

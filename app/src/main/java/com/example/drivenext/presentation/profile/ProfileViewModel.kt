@@ -18,26 +18,30 @@ class ProfileViewModel : ViewModel() {
     private val _state = MutableStateFlow<ProfileState>(ProfileState.Loading)
     val state = _state.asStateFlow()
 
+    private var currentProfile: Profile? = null
+
     init { load() }
 
     fun load() {
         viewModelScope.launch {
             _state.value = ProfileState.Loading
             try {
-                _state.value = ProfileState.Loaded(repository.loadProfile())
+                val profile = repository.loadProfile()
+                currentProfile = profile
+                _state.value = ProfileState.Loaded(profile)
             } catch (e: Exception) {
                 _state.value = ProfileState.Error(e.message ?: "Не удалось загрузить профиль")
             }
         }
     }
 
-    // Загрузка аватара запускается сразу после выбора фото — кнопки
-    // "Сохранить" в макете нет, значит сохраняем автоматически.
     fun uploadAvatar(bytes: ByteArray) {
         viewModelScope.launch {
             _state.value = ProfileState.SavingAvatar
             try {
-                _state.value = ProfileState.AvatarSaved(repository.updateAvatar(bytes))
+                val updated = repository.updateAvatar(bytes)
+                currentProfile = updated
+                _state.value = ProfileState.AvatarSaved(updated)
             } catch (e: Exception) {
                 _state.value = ProfileState.Error(e.message ?: "Не удалось загрузить аватар")
             }
@@ -48,7 +52,12 @@ class ProfileViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 repository.changePassword(newPassword)
-                _state.value = ProfileState.PasswordChanged
+                val profile = currentProfile
+                _state.value = if (profile != null) {
+                    ProfileState.PasswordChanged(profile)
+                } else {
+                    ProfileState.PasswordChanged(repository.loadProfile())
+                }
             } catch (e: Exception) {
                 _state.value = ProfileState.Error(e.message ?: "Не удалось сменить пароль")
             }
@@ -58,7 +67,6 @@ class ProfileViewModel : ViewModel() {
     fun logout() {
         viewModelScope.launch {
             try {
-                // signOut() удаляет сессию с устройства и отзывает токен.
                 SupabaseModule.client.auth.signOut()
                 _state.value = ProfileState.LoggedOut
             } catch (e: Exception) {
@@ -73,7 +81,7 @@ sealed interface ProfileState {
     data class Loaded(val profile: Profile) : ProfileState
     data object SavingAvatar : ProfileState
     data class AvatarSaved(val profile: Profile) : ProfileState
-    data object PasswordChanged : ProfileState
+    data class PasswordChanged(val profile: Profile) : ProfileState
     data object LoggedOut : ProfileState
     data class Error(val message: String) : ProfileState
 }

@@ -16,15 +16,17 @@ class HomeViewModel : ViewModel() {
     private val _state = MutableStateFlow<HomeState>(HomeState.Loading)
     val state = _state.asStateFlow()
 
-    init { loadCars() } // стартуем сразу при создании экрана
+    init { loadCars() }
 
     fun loadCars() {
         viewModelScope.launch {
             _state.value = HomeState.Loading
             try {
-                _state.value = HomeState.Loaded(repository.loadCars())
-            } catch (_: Exception) {
-                _state.value = HomeState.Error
+                _state.value = HomeState.Loaded(repository.getCars())
+            } catch (e: Exception) {
+                _state.value = HomeState.Error(
+                    e.message ?: "Не удалось загрузить данные. Попробуйте снова."
+                )
             }
         }
     }
@@ -33,5 +35,5 @@ class HomeViewModel : ViewModel() {
 sealed interface HomeState {
     data object Loading : HomeState
     data class Loaded(val cars: List<Car>) : HomeState
-    data object Error : HomeState // текст ошибки фиксированный, лежит в strings
+    data class Error(val message: String) : HomeState
 }

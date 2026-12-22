@@ -1,8 +1,5 @@
 package com.example.drivenext.domain
 
-// data class — "коробка с данными". Добавились пол, почта Google и дата
-// регистрации: их показывает макет профиля.
-// Значения по умолчанию (= "") позволяют не передавать все поля сразу.
 data class Profile(
     val userId: String,
     val email: String,
@@ -11,7 +8,6 @@ data class Profile(
     val middleName: String,
     val avatarUrl: String?,
     val gender: String = "",
-    val googleEmail: String? = null,
     val createdAtIso: String? = null
 ) {
     val fullName: String

@@ -16,21 +16,36 @@ class SearchViewModel : ViewModel() {
     private val _state = MutableStateFlow<SearchState>(SearchState.Loading)
     val state = _state.asStateFlow()
 
-    // query передаёт фрагмент; retry вызывает этот же метод повторно.
+    private var currentQuery: String = ""
+
+    /** Запуск поиска по строке. Пустой запрос = все автомобили. */
     fun search(query: String) {
+        currentQuery = query.trim()
         viewModelScope.launch {
             _state.value = SearchState.Loading
             try {
-                _state.value = SearchState.Loaded(repository.searchCars(query))
-            } catch (_: Exception) {
-                _state.value = SearchState.Error
+                val cars = if (currentQuery.isEmpty()) {
+                    repository.getCars()
+                } else {
+                    repository.searchCars(currentQuery)
+                }
+                _state.value = SearchState.Loaded(cars)
+            } catch (e: Exception) {
+                _state.value = SearchState.Error(
+                    isSearch = currentQuery.isNotEmpty(),
+                    message = e.message
+                )
             }
         }
+    }
+
+    fun retry() {
+        search(currentQuery)
     }
 }
 
 sealed interface SearchState {
     data object Loading : SearchState
     data class Loaded(val cars: List<Car>) : SearchState
-    data object Error : SearchState
+    data class Error(val isSearch: Boolean, val message: String? = null) : SearchState
 }
