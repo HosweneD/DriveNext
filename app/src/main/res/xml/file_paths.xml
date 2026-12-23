@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Разрешаем FileProvider отдавать файлы из папки cache/images -->
-<paths>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Регистрация (шаг 3): фото профиля/ВУ/паспорта с камеры -->
     <cache-path name="images" path="images/" />
+
+    <!-- Добавление автомобиля: фото авто с камеры -->
+    <cache-path name="car_images" path="car_images/" />
 </paths>
